@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA Live Premium Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://vjs.zencdn.net/7.20.3/video-js.css" rel="stylesheet" />
+    <style>
+        body { background-color: #080c14; color: #ffffff; font-family: 'Segoe UI', Roboto, sans-serif; }
+        .premium-card { background: linear-gradient(145deg, #111827 0%, #0f172a 100%); border: 1px solid #1f2937; }
+        .gold-glow { box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); }
+        .gold-border { border-color: #f59e0b; }
+        .gold-bg { background-color: #f59e0b; }
+        .gold-text { color: #f59e0b; }
+        .channel-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .channel-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(245, 158, 11, 0.15); border-color: #f59e0b; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #080c14; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+    </style>
+</head>
+<body>
+
+    <nav class="border-b border-gray-800 bg-gray-950/80 backdrop-blur px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-trophy gold-text text-2xl animate-bounce"></i>
+            <span class="text-xl font-black tracking-widest text-white uppercase">FIFA <span class="gold-text">DEKHO</span></span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleModal('admin-login-modal')" class="text-xs font-semibold text-gray-500 hover:text-amber-500 transition-all duration-300">
+                <i class="fa-solid fa-lock-open mr-1"></i> Admin Portal
+            </button>
+            <button id="logout-btn" onclick="logoutUser()" class="hidden bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-lg transform hover:scale-105">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i> Log Out
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-6 min-h-[85vh] flex flex-col justify-center">
+        
+        <div id="auth-section" class="max-w-md w-full mx-auto premium-card p-8 rounded-2xl border border-gray-800 shadow-2xl gold-glow">
+            <div class="flex justify-center space-x-4 mb-8 bg-gray-950 p-1 rounded-xl border border-gray-800">
+                <button id="tab-login" onclick="switchAuthTab('login')" class="w-1/2 py-2.5 rounded-lg font-bold text-sm transition-all duration-300 gold-bg text-gray-950 shadow-md">
+                    <i class="fa-solid fa-user-check mr-1"></i> লগইন করুন
+                </button>
+                <button id="tab-register" onclick="switchAuthTab('register')" class="w-1/2 py-2.5 rounded-lg font-bold text-sm transition-all duration-300 text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-user-plus mr-1"></i> রেজিস্ট্রেশন
+                </button>
+            </div>
+
+            <form id="login-form" onsubmit="handleUserAuth(event, 'login')" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">ইমেইল অ্যাড্রেস</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" id="login-email" required class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">পাসওয়ার্ড</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500"><i class="fa-solid fa-key"></i></span>
+                        <input type="password" id="login-pass" required class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full gold-bg hover:bg-amber-600 text-gray-950 font-black py-3 rounded-xl transition shadow-xl uppercase tracking-wider text-sm transform hover:-translate-y-0.5">
+                    অ্যাকাউন্টে প্রবেশ করুন
+                </button>
+            </form>
+
+            <form id="register-form" onsubmit="handleUserAuth(event, 'register')" class="space-y-5 hidden">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">আপনার সম্পূর্ণ নাম</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" id="reg-name" required class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">ইমেইল অ্যাড্রেস</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" id="reg-email" required class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">পাসওয়ার্ড তৈরি করুন</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="reg-pass" required class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-gray-950 font-black py-3 rounded-xl transition shadow-xl uppercase tracking-wider text-sm transform hover:-translate-y-0.5">
+                    নতুন অ্যাকাউন্ট খুলুন
+                </button>
+            </form>
+        </div>
+
+        <div id="stream-section" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+            
+            <div class="lg:col-span-2 space-y-6">
+                <div id="player-container" class="relative bg-black rounded-2xl overflow-hidden shadow-2xl border border-gray-800 aspect-video flex items-center justify-center">
+                    
+                    <div id="stream-offline-notice" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center z-20 p-6 text-center backdrop-blur-sm">
+                        <div class="w-16 h-16 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                        <i class="fa-solid fa-tv text-4xl text-amber-500 mb-2"></i>
+                        <h3 class="text-xl font-bold tracking-wide">চ্যানেল লোড হচ্ছে...</h3>
+                        <p class="text-gray-400 text-xs mt-1 max-w-sm">নিচের যেকোনো একটি প্রিমিয়াম লাইভ চ্যানেলের উপর ক্লিক করুন।</p>
+                    </div>
+                    
+                    <div id="video-wrapper" class="w-full h-full">
+                        <video id="fifa-player" class="video-js vjs-default-skin w-full h-full" controls preload="auto" poster="https://assets.mixkit.co/videos/preview/mixkit-stadium-lights-shining-at-night-42171-large.mp4">
+                            <source id="stream-source" src="" type="application/x-mpegURL">
+                        </video>
+                    </div>
+
+                    <iframe id="any-link-frame" class="w-full h-full absolute inset-0 hidden border-0 z-10 bg-black" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+                </div>
+                
+                <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-xl flex justify-between items-center backdrop-blur">
+                    <div class="flex items-center space-x-3">
+                        <span class="bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-md animate-pulse uppercase flex items-center">
+                            <i class="fa-solid fa-circle text-[6px] mr-1"></i> NOW PLAYING
+                        </span>
+                        <h2 id="current-match-title" class="text-md font-bold tracking-wide text-white">কোনো চ্যানেল সিলেক্ট করা নেই</h2>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-400 bg-gray-950 border border-gray-800 px-3 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-shield-halved mr-1 gold-text"></i> Premium Member
+                    </span>
+                </div>
+
+                <div class="space-y-3">
+                    <h3 class="text-sm font-black uppercase tracking-widest text-amber-500 flex items-center">
+                        <i class="fa-solid fa-layer-group mr-2"></i> লাইভ প্রিমিয়াম টিভি চ্যানেল পোর্টাল
+                    </h3>
+                    <div id="channels-grid-display" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                        </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-900/50 p-6 rounded-2xl border border-gray-800 shadow-xl flex flex-col justify-between backdrop-blur lg:h-[500px]">
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider mb-2 flex items-center text-amber-500">
+                        <i class="fa-solid fa-headset mr-2"></i> লাইভ স্ট্রিম রিপোর্ট সেন্টার
+                    </h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-6">খেলা দেখতে কোনো প্রকার সমস্যা (যেমন বাফারিং, নো-সাউন্ড) হলে নিচে বিস্তারিত লিখুন। অ্যাডমিন প্যানেলে এটি সাথে সাথে নোটিফাই হবে।</p>
+                    
+                    <form onsubmit="submitComplaint(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">সমস্যার বিবরণ</label>
+                            <textarea id="complaint-text" required rows="5" placeholder="আপনার কমপ্লেনটি বিস্তারিত এখানে লিখুন..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-4 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-amber-500 transition resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-gray-950 font-black py-2.5 rounded-xl text-xs uppercase tracking-wider transition duration-300">
+                            রিপোর্ট সাবমিট করুন
+                        </button>
+                    </form>
+                </div>
+                <div id="complaint-status" class="mt-4 text-xs text-center hidden font-bold"></div>
+            </div>
+        </div>
+
+        <div id="admin-panel" class="hidden premium-card p-6 rounded-2xl border gold-border shadow-2xl mt-8">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-4 mb-6">
+                <h2 class="text-md font-black tracking-wider text-amber-500 uppercase">
+                    <i class="fa-solid fa-toolbox mr-2"></i> FIFA DEKHO Ultimate Control Deck (Admin Area)
+                </h2>
+                <button onclick="closeAdminPanel()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold px-4 py-1.5 rounded-xl text-xs transition">
+                    Exit Panel
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="bg-gray-950 p-5 rounded-xl border border-gray-800 space-y-4 lg:col-span-1">
+                    <h3 class="font-bold text-xs text-amber-500 uppercase tracking-widest border-b border-gray-900 pb-2">নতুন চ্যানেল ইনজেক্টর</h3>
+                    <form id="add-channel-form" onsubmit="handleInjectedChannel(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-[11px] text-gray-500 font-bold uppercase mb-1">চ্যানেলের নাম (যেমন: Sony Sports 1 HD)</label>
+                            <input type="text" id="admin-ch-title" required class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-gray-500 font-bold uppercase mb-1">চ্যানেল লোগো ইমেজ URL (যেকোনো পিকচার লিংক)</label>
+                            <input type="text" id="admin-ch-logo" required class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-500" placeholder="https://imgur.com/logo.png">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-gray-500 font-bold uppercase mb-1">স্ট্রিমিং সোর্স URL (m3u8, ইউটিউব, ফেসবুক বা এম্বেড লিংক)</label>
+                            <input type="text" id="admin-ch-url" required class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-500" placeholder="https://.../index.m3u8 বা Embed/Web লিংক">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-lg text-xs uppercase tracking-widest transition">
+                            চ্যানেল সার্ভারে যোগ করুন
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-gray-950 p-5 rounded-xl border border-gray-800 flex flex-col lg:col-span-1">
+                    <h3 class="font-bold text-xs text-amber-500 uppercase tracking-widest border-b border-gray-900 pb-2 mb-3">চলতি একটিভ চ্যানেল লিস্ট</h3>
+                    <div id="admin-channels-control-list" class="space-y-2 text-xs overflow-y-auto max-h-64 pr-2 flex-1">
+                        <p class="text-gray-600 italic">সার্ভারে কোনো চ্যানেল লাইভ নেই।</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col space-y-4 lg:col-span-1">
+                    <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 flex-1 flex flex-col">
+                        <h3 class="font-bold text-xs text-gray-400 uppercase tracking-widest border-b border-gray-900 pb-2 mb-3">লাইভ ইউজার রিপোর্ট লোগো</h3>
+                        <div id="admin-complaints-list" class="space-y-2 text-xs overflow-y-auto max-h-36 pr-2 flex-1">
+                            <p class="text-gray-600 italic">কোনো রিপোর্ট ডেটা পাওয়া যায়নি।</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 max-h-32 overflow-y-auto">
+                        <h3 class="font-bold text-xs text-gray-400 uppercase tracking-widest border-b border-gray-900 pb-2 mb-2">রেজিস্টার্ড গ্রাহক বেস</h3>
+                        <div id="admin-users-list" class="space-y-1 text-xs text-amber-400 font-mono"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="admin-login-modal" class="fixed inset-0 bg-black/90 flex items-center justify-center hidden z-50 p-4 backdrop-blur-md">
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl max-w-sm w-full space-y-4 shadow-2xl gold-border border">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-2">
+                <h3 class="font-bold text-sm tracking-wide text-white uppercase"><i class="fa-solid fa-user-shield gold-text mr-1"></i> Admin Authentication</h3>
+                <button onclick="toggleModal('admin-login-modal')" class="text-gray-400 hover:text-white text-lg font-bold">&times;</button>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">অ্যাডমিন আইডি (Admin ID)</label>
+                <input type="text" id="admin-id-input" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">সিক্রেট পাসওয়ার্ড</label>
+                <input type="password" id="admin-pass-input" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <button onclick="verifyAdminLogin()" class="w-full gold-bg hover:bg-amber-600 text-gray-950 font-black py-2.5 rounded-xl text-xs uppercase tracking-wider transition transform hover:scale-[1.02]">
+                প্যানেলে প্রবেশ করুন
+            </button>
+        </div>
+    </div>
+
+    <script src="https://vjs.zencdn.net/7.20.3/video.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/videojs-contrib-hls/5.15.0/videojs-contrib-hls.min.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBg8y33p6E8F8-HKIQWGvLicBhiweQue-c",
+            authDomain: "fifa-dekho.firebaseapp.com",
+            projectId: "fifa-dekho",
+            storageBucket: "fifa-dekho.firebasestorage.app",
+            messagingSenderId: "463256178893",
+            appId: "1:463256178893:web:a4b95460b3902b5af59984",
+            measurementId: "G-NYYDXLKH6S"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let player = videojs('fifa-player');
+        let currentUserEmail = null;
+
+        const MASTER_ADMIN_ID = "236533";
+        const MASTER_ADMIN_PASS = "fahad236533";
+
+        // Form toggler system
+        window.switchAuthTab = function(type) {
+            const btnLogin = document.getElementById('tab-login');
+            const btnRegister = document.getElementById('tab-register');
+            const formLogin = document.getElementById('login-form');
+            const formRegister = document.getElementById('register-form');
+
+            if(type === 'login') {
+                formLogin.classList.remove('hidden');
+                formRegister.classList.add('hidden');
+                btnLogin.className = "w-1/2 py-2.5 rounded-lg font-bold text-sm transition-all gold-bg text-gray-950 shadow-md";
+                btnRegister.className = "w-1/2 py-2.5 rounded-lg font-bold text-sm transition-all text-gray-400 hover:text-white";
+            } else {
+                formLogin.classList.add('hidden');
+                formRegister.classList.remove('hidden');
+                btnRegister.className = "w-1/2 py-2.5 rounded-lg font-bold text-sm transition-all gold-bg text-gray-950 shadow-md";
+                btnLogin.className = "w-1/2 py-2.5 rounded-lg font-bold text-sm transition-all text-gray-400 hover:text-white";
+            }
+        }
+
+        // Authentication Monitor Core
+        window.handleUserAuth = function(e, mode) {
+            e.preventDefault();
+            if(mode === 'register') {
+                const name = document.getElementById('reg-name').value;
+                const email = document.getElementById('reg-email').value;
+                const pass = document.getElementById('reg-pass').value;
+
+                createUserWithEmailAndPassword(auth, email, pass)
+                    .then((userCredential) => {
+                        setDoc(doc(db, "users", userCredential.user.uid), {
+                            name: name,
+                            email: email,
+                            registeredAt: new Date().toISOString()
+                        });
+                        alert('অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!');
+                    }).catch(err => alert('রেজিস্ট্রেশন ত্রুটি: ' + err.message));
+            } else {
+                const email = document.getElementById('login-email').value;
+                const pass = document.getElementById('login-pass').value;
+                signInWithEmailAndPassword(auth, email, pass).catch(err => alert('লগইন ব্যর্থ!'));
+            }
+        }
+
+        window.logoutUser = function() { signOut(auth); }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUserEmail = user.email;
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('stream-section').classList.remove('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
+                initiateRealtimeChannelGrid(); 
+            } else {
+                currentUserEmail = null;
+                document.getElementById('auth-section').classList.remove('hidden');
+                document.getElementById('stream-section').classList.add('hidden');
+                document.getElementById('logout-btn').classList.add('hidden');
+                document.getElementById('admin-panel').classList.add('hidden');
+                player.pause();
+            }
+        });
+
+        // Smart Embed Transformer
+        function formatEmbedUrl(url) {
+            let cleanUrl = url.trim();
+            if (cleanUrl.includes('youtube.com/watch?v=')) {
+                let videoId = cleanUrl.split('v=')[1].split('&')[0];
+                return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+            }
+            if (cleanUrl.includes('youtu.be/')) {
+                let videoId = cleanUrl.split('youtu.be/')[1].split('?')[0];
+                return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+            }
+            if (cleanUrl.includes('facebook.com/') && (cleanUrl.includes('/videos/') || cleanUrl.includes('/watch/'))) {
+                return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanUrl)}&show_text=0&autoplay=1`;
+            }
+            return cleanUrl;
+        }
+
+        // Global Client-Side Stream Executor engine 
+        window.streamActiveChannel = function(url, title) {
+            document.getElementById('stream-offline-notice').classList.add('hidden');
+            document.getElementById('current-match-title').innerText = title;
+            
+            const videoWrapper = document.getElementById('video-wrapper');
+            const iframeElement = document.getElementById('any-link-frame');
+            let targetUrl = url.toLowerCase().trim();
+
+            if (targetUrl.includes('.m3u8') || targetUrl.includes('.mp4')) {
+                iframeElement.classList.add('hidden');
+                iframeElement.src = "";
+                videoWrapper.classList.remove('hidden');
+                player.src({ src: url, type: 'application/x-mpegURL' });
+                player.ready(() => { player.play().catch(() => console.log("Autoplay waiting.")); });
+            } else {
+                player.pause();
+                videoWrapper.classList.add('hidden');
+                iframeElement.classList.remove('hidden');
+                iframeElement.src = formatEmbedUrl(url);
+            }
+        }
+
+        // Realtime Multichannel synchronization sync Engine
+        function initiateRealtimeChannelGrid() {
+            onSnapshot(collection(db, "premium_channels"), (snapshot) => {
+                const clientGrid = document.getElementById('channels-grid-display');
+                const adminList = document.getElementById('admin-channels-control-list');
+                
+                clientGrid.innerHTML = "";
+                adminList.innerHTML = "";
+
+                if (snapshot.empty) {
+                    clientGrid.innerHTML = `<p class="col-span-full text-center text-xs text-gray-500 py-6">সার্ভারে কোনো চ্যানেল নেই। অ্যাডমিন প্যানেল থেকে অ্যাড করুন।</p>`;
+                    adminList.innerHTML = `<p class="text-gray-600 italic">সার্ভারে কোনো চ্যানেল লাইভ নেই।</p>`;
+                    return;
+                }
+
+                snapshot.forEach((docSnap) => {
+                    const id = docSnap.id;
+                    const ch = docSnap.data();
+
+                    // Append to client view grid
+                    const card = document.createElement('div');
+                    card.className = "premium-card p-3 rounded-xl border border-gray-800 text-center cursor-pointer channel-card flex flex-col items-center justify-center space-y-2";
+                    card.onclick = () => window.streamActiveChannel(ch.url, ch.title);
+                    card.innerHTML = `
+                        <img src="${ch.logo}" alt="Logo" class="w-12 h-12 rounded-lg object-cover border border-gray-800 bg-gray-950 p-1" onerror="this.src='https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=100'">
+                        <span class="text-xs font-bold tracking-wide block truncate w-full text-gray-200">${ch.title}</span>
+                        <span class="text-[9px] bg-amber-500/10 text-amber-400 font-bold px-2 py-0.5 rounded-full uppercase border border-amber-500/20"><i class="fa-solid fa-bolt mr-0.5"></i> Watch Live</span>
+                    `;
+                    clientGrid.appendChild(card);
+
+                    // Append to admin dashboard telemetry view
+                    const row = document.createElement('div');
+                    row.className = "bg-gray-900 p-2.5 rounded-xl border border-gray-800 flex justify-between items-center";
+                    row.innerHTML = `
+                        <div class="truncate mr-2">
+                            <p class="font-bold text-gray-200 text-xs">${ch.title}</p>
+                            <p class="text-[10px] text-gray-500 truncate font-mono">${ch.url}</p>
+                        </div>
+                        <button onclick="removeChannelFromServer('${id}')" class="bg-red-900/40 hover:bg-red-600 border border-red-700/50 text-white font-bold px-2 py-1 rounded text-[10px] transition shrink-0">
+                            Delete
+                        </button>
+                    `;
+                    adminList.appendChild(row);
+                });
+            });
+        }
+
+        // Admin Engine: Injected Channel Handler
+        window.handleInjectedChannel = function(e) {
+            e.preventDefault();
+            const title = document.getElementById('admin-ch-title').value;
+            const logo = document.getElementById('admin-ch-logo').value;
+            const url = document.getElementById('admin-ch-url').value;
+
+            addDoc(collection(db, "premium_channels"), {
+                title: title,
+                logo: logo,
+                url: url,
+                createdAt: new Date().toISOString()
+            }).then(() => {
+                alert('নতুন চ্যানেল সফলভাবে ইনজেক্ট করা হয়েছে!');
+                document.getElementById('add-channel-form').reset();
+            }).catch(err => alert('Error writing stream block: ' + err.message));
+        }
+
+        // Admin Engine: Delete Control Channel Action
+        window.removeChannelFromServer = function(id) {
+            if(confirm('আপনি কি নিশ্চিতভাবে এই চ্যানেলটি ডাটাবেজ থেকে মুছে ফেলতে চান?')) {
+                deleteDoc(doc(db, "premium_channels", id)).then(() => alert('চ্যানেল রিমুভ সফল!'));
+            }
+        }
+
+        // Premium Instant Complaint Delivery Subsystem
+        window.submitComplaint = function(e) {
+            e.preventDefault();
+            const text = document.getElementById('complaint-text').value;
+            const statusDiv = document.getElementById('complaint-status');
+
+            addDoc(collection(db, "complaints"), {
+                user: currentUserEmail,
+                message: text,
+                timestamp: new Date().toISOString()
+            }).then(() => {
+                statusDiv.className = "mt-4 text-xs text-center text-emerald-400 block";
+                statusDiv.innerText = "✓ কমপ্লেনটি সফলভাবে অ্যাডমিন ডেস্কে পাঠানো হয়েছে।";
+                document.getElementById('complaint-text').value = "";
+                setTimeout(() => statusDiv.classList.add('hidden'), 5000);
+            }).catch(() => {
+                statusDiv.className = "mt-4 text-xs text-center text-red-500 block";
+                statusDiv.innerText = "✕ রিপোর্ট পাঠাতে সমস্যা হয়েছে।";
+            });
+        }
+
+        // Hardcoded Master Admin Validator System
+        window.verifyAdminLogin = function() {
+            const id = document.getElementById('admin-id-input').value;
+            const pass = document.getElementById('admin-pass-input').value;
+
+            if(id === MASTER_ADMIN_ID && pass === MASTER_ADMIN_PASS) {
+                toggleModal('admin-login-modal');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                loadAdminData();
+            } else {
+                alert('অ্যাক্সেস ডিনাইড: অ্যাডমিন আইডি অথবা পাসওয়ার্ড ভুল!');
+            }
+        }
+
+        function loadAdminData() {
+            onSnapshot(collection(db, "complaints"), (querySnapshot) => {
+                const listContainer = document.getElementById('admin-complaints-list');
+                listContainer.innerHTML = "";
+                if(querySnapshot.empty) {
+                    listContainer.innerHTML = `<p class="text-gray-600 italic">কোনো রিপোর্ট ডেটা পাওয়া যায়নি।</p>`;
+                    return;
+                }
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const item = document.createElement('div');
+                    item.className = "bg-gray-900 p-2 rounded-xl border border-gray-800 mb-1";
+                    item.innerHTML = `<span class="text-amber-500 font-bold text-[11px]">${data.user}:</span> <p class="text-gray-300 text-[11px]">${data.message}</p>`;
+                    listContainer.appendChild(item);
+                });
+            });
+
+            getDocs(collection(db, "users")).then((querySnapshot) => {
+                const userList = document.getElementById('admin-users-list');
+                userList.innerHTML = "";
+                querySnapshot.forEach((doc) => {
+                    const p = document.createElement('p');
+                    p.className = "py-0.5 border-b border-gray-900 text-gray-400";
+                    p.innerText = `» ${doc.data().email}`;
+                    userList.appendChild(p);
+                });
+            });
+        }
+
+        window.closeAdminPanel = function() { document.getElementById('admin-panel').classList.add('hidden'); }
+        window.toggleModal = function(id) {
+            const el = document.getElementById(id);
+            el.classList.contains('hidden') ? el.classList.remove('hidden') : el.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
